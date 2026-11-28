@@ -1,1 +1,24 @@
-{"expo":{"name":"TransitLK","slug":"transitlk","version":"1.0.0","orientation":"portrait","userInterfaceStyle":"light","scheme":"transitlk","ios":{"supportsTablet":true,"bundleIdentifier":"lk.transit.mobile"},"android":{"package":"lk.transit.mobile"},"web":{"bundler":"metro","name":"TransitLK"},"plugins":["expo-secure-store"]}}
+{
+  "expo": {
+    "name": "FindIt",
+    "slug": "findit",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "scheme": "findit",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "lk.findit.mobile"
+    },
+    "android": {
+      "package": "lk.findit.mobile"
+    },
+    "web": {
+      "bundler": "metro",
+      "name": "FindIt"
+    },
+    "plugins": [
+      "expo-secure-store"
+    ]
+  }
+}
