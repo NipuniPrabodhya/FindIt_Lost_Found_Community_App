@@ -1,16 +1,14 @@
-import TransitApp from './src/TransitApp';
-import OwnerDashboard from './src/OwnerDashboard';
-import FleetTrackingScreen from './src/FleetTrackingScreen';
+import FindItApp from './src/FindItApp';
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { BusArtwork, Icon } from './src/Artwork';
+import { FindItArtwork, Icon } from './src/Artwork';
 import { PhoneFrame } from './src/PhoneFrame';
 import { colors as c } from './src/theme';
 import { copy, Language } from './src/i18n';
-import { api, ApiError, restoreSession, saveSession, User, API_BASE_URL } from './src/api';
+import { api, ApiError, restoreSession, saveSession, User } from './src/api';
 
 type Sheet = 'register' | 'login' | 'profile' | 'notifications' | 'about' | null;
 
@@ -25,8 +23,7 @@ function Button({ label, onPress, secondary = false, busy = false }: { label: st
 
 function Welcome() {
   const insets = useSafeAreaInsets();
-  const [showTransit, setShowTransit] = useState(false);
-  const [ownerScreen, setOwnerScreen] = useState<'dashboard' | 'fleet'>('dashboard');
+  const [showFindIt, setshowFindIt] = useState(false);
   const [lang, setLang] = useState<Language>('en');
   const t = copy[lang];
   const [sheet, setSheet] = useState<Sheet>(null);
@@ -42,20 +39,11 @@ function Welcome() {
   const [showPassword, setShowPassword] = useState(false);
   const [notificationState, setNotificationState] = useState<'loading' | 'ready' | 'error'>('loading');
 
-  const openWebsiteDashboard = () => {
-    const url = `${API_BASE_URL}/owner`;
-    if (Platform.OS === 'web' && typeof window !== 'undefined') {
-      window.open(url, '_blank');
-    } else {
-      void Linking.openURL(url);
-    }
-  };
-
   useEffect(() => {
     let active = true;
     (async () => {
       try {
-        const local = await AsyncStorage.getItem('transitlk-language');
+        const local = await AsyncStorage.getItem('findit-language');
         if (active && ['en', 'ta', 'si'].includes(local || '')) setLang(local as Language);
         if (await restoreSession()) {
           try {
@@ -63,8 +51,7 @@ function Welcome() {
             if (active) {
               setUser(data.user);
               setLang(data.user.language);
-              if (data.user.role === 'owner') setOwnerScreen('dashboard');
-              setShowTransit(true);
+              setshowFindIt(true);
             }
           } catch (e) {
             if (e instanceof ApiError && e.status === 401) await saveSession(null);
@@ -95,7 +82,7 @@ function Welcome() {
     try {
       if (user) { const data = await api<{ user: User }>('/me/preferences', 'PATCH', { language: value }); setUser(data.user); }
       setLang(value);
-      await AsyncStorage.setItem('transitlk-language', value);
+      await AsyncStorage.setItem('findit-language', value);
     } catch (e) {
       setNotice(e instanceof ApiError ? e.message : t.offline);
     } finally {
@@ -118,9 +105,8 @@ function Welcome() {
       const data = await api<{ user: User; token: string }>(sheet === 'register' ? '/auth/register' : '/auth/login', 'POST', payload);
       try { await saveSession(data.token); } catch { setError(t.storage); return; }
       setUser(data.user); setLang(data.user.language); setPassword(''); setConfirm(''); setSheet(null);
-      if (data.user.role === 'owner') setOwnerScreen('dashboard');
-      setShowTransit(true);
-      await AsyncStorage.setItem('transitlk-language', data.user.language).catch(() => {});
+      setshowFindIt(true);
+      await AsyncStorage.setItem('findit-language', data.user.language).catch(() => {});
     } catch (e) {
       setError(e instanceof ApiError ? e.message : t.offline);
     } finally {
@@ -132,25 +118,20 @@ function Welcome() {
     setBusy(true); setError('');
     try {
       await api('/auth/logout', 'POST');
-      await saveSession(null); setUser(null); setSheet(null); setShowTransit(false); setOwnerScreen('dashboard');
+      await saveSession(null); setUser(null); setSheet(null); setshowFindIt(false);
     } catch (e) {
-      if (e instanceof ApiError && e.status === 401) { await saveSession(null); setUser(null); setSheet(null); setOwnerScreen('dashboard'); }
+      if (e instanceof ApiError && e.status === 401) { await saveSession(null); setUser(null); setSheet(null); }
       else setError(t.offline);
     } finally {
       setBusy(false);
     }
   }
 
-  async function loadStaffAccess(role: 'owner' | 'officer') {
-    setPassword('');
-    setNotice('Sign in with your provisioned staff account. Contact your administrator for access.');
-  }
-
   function googleSignIn() {
     setNotice('Google sign-in is not connected yet. Please use email and password.');
   }
 
-  const title = sheet === 'register' ? t.register : sheet === 'login' ? t.login : sheet === 'notifications' ? t.notifications : sheet === 'profile' ? t.signedIn : 'TransitLK';
+  const title = sheet === 'register' ? t.register : sheet === 'login' ? t.login : sheet === 'notifications' ? t.notifications : sheet === 'profile' ? t.signedIn : 'FindIt';
 
   const sheetContentElement = (
     <View style={[s.sheet, { paddingBottom: Math.max(insets.bottom, 20) }]} accessibilityViewIsModal>
@@ -168,15 +149,15 @@ function Welcome() {
       <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={s.sheetContent}>
         {sheet === 'login' && (
           <>
-            {/* TransitLK Brand */}
+            {/* FindIt Brand */}
             <View style={s.brand}>
-              <View style={s.brandIcon}><Icon name="bus" color="white" size={24} /></View>
-              <Text style={s.brandName}>TransitLK</Text>
+              <View style={s.brandIcon}><Icon name="search" color="white" size={24} /></View>
+              <Text style={s.brandName}>FindIt</Text>
             </View>
 
             {/* Headline matching screenshot */}
             <Text style={s.loginHeadline}>{t.loginTitle}</Text>
-            <Text style={s.loginSub}>Sign in to plan your next journey.</Text>
+            <Text style={s.loginSub}>Sign in to connect with the Lost & Found community.</Text>
 
             {/* Email Field with User Icon */}
             <View style={s.field}>
@@ -221,29 +202,16 @@ function Welcome() {
 
             {/* Switch to Register */}
             <Pressable accessibilityRole="button" onPress={() => open('register')} disabled={busy} style={s.switch}>
-              <Text style={s.switchText}>New to TransitLK? <Text style={s.linkBold}>Create an account</Text></Text>
+              <Text style={s.switchText}>New to FindIt? <Text style={s.linkBold}>Create an account</Text></Text>
             </Pressable>
-
-            {/* Staff & Business Access matching Image 2 */}
-            <View style={s.staffSection}>
-              <Text style={s.staffHeading}>STAFF & BUSINESS ACCESS</Text>
-              <View style={s.staffRow}>
-                <Pressable onPress={() => loadStaffAccess('owner')} style={s.staffBtn}>
-                  <Text style={s.staffBtnText}>Bus Owner</Text>
-                </Pressable>
-                <Pressable onPress={() => loadStaffAccess('officer')} style={s.staffBtn}>
-                  <Text style={s.staffBtnText}>Authority Officer</Text>
-                </Pressable>
-              </View>
-            </View>
           </>
         )}
 
         {sheet === 'register' && (
           <>
             <View style={s.brand}>
-              <View style={s.brandIcon}><Icon name="bus" color="white" size={24} /></View>
-              <Text style={s.brandName}>TransitLK</Text>
+              <View style={s.brandIcon}><Icon name="search" color="white" size={24} /></View>
+              <Text style={s.brandName}>FindIt</Text>
             </View>
 
             <Text style={s.loginHeadline}>{t.next}</Text>
@@ -299,7 +267,7 @@ function Welcome() {
             <Text style={s.profileName}>{user.name}</Text>
             <Text style={s.centerText}>{user.email}</Text>
             <Text style={s.sheetIntro}>{t.saved}</Text>
-            <Button label="Find my ride" onPress={() => { setSheet(null); setShowTransit(true); }} />
+            <Button label="Explore community" onPress={() => { setSheet(null); setshowFindIt(true); }} />
             {!!error && <Text accessibilityRole="alert" style={s.error}>{error}</Text>}
             <Button label={t.logout} onPress={() => void logout()} secondary busy={busy} />
           </>
@@ -326,7 +294,7 @@ function Welcome() {
 
         {sheet === 'about' && (
           <>
-            <View style={s.aboutArt}><BusArtwork /></View>
+            <View style={s.aboutArt}><FindItArtwork /></View>
             <Text style={s.tagline}>{t.tagline}</Text>
             <Text style={s.sheetIntro}>{t.description}</Text>
             <Button label={t.close} onPress={() => setSheet(null)} />
@@ -339,26 +307,14 @@ function Welcome() {
   return (
     <View style={s.stage}>
       <StatusBar style="dark" />
-      {showTransit ? (
-        user?.role === 'owner' ? (
-          ownerScreen === 'fleet' ? (
-            <FleetTrackingScreen
-              onBack={() => setOwnerScreen('dashboard')}
-              onOpenWebDashboard={openWebsiteDashboard}
-            />
-          ) : (
-            <OwnerDashboard
-              user={user}
-              onViewFleet={() => setOwnerScreen('fleet')}
-              onSignOut={logout}
-              onBack={() => setShowTransit(false)}
-              onOpenWebDashboard={openWebsiteDashboard}
-            />
-          )
-        ) : (
-          <TransitApp user={user} onProfile={() => open(user ? 'profile' : 'login')} onWelcome={() => setShowTransit(false)} onNotifications={() => open('notifications')} />
-        )
-      ) : (
+      {showFindIt ? (
+    <FindItApp
+      user={user}
+     onProfile={() => open(user ? 'profile' : 'login')}
+     onWelcome={() => setshowFindIt(false)}
+     onNotifications={() => open('notifications')}
+   />
+    ) : (
         <View style={[s.screen, { paddingTop: Math.max(insets.top, Platform.OS === 'web' ? 10 : 12) }]}>
           <ScrollView style={{ flex: 1, width: '100%' }} contentContainerStyle={[s.content, { paddingBottom: Math.max(insets.bottom, 16) }]} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
             <View style={s.header}>
@@ -372,8 +328,8 @@ function Welcome() {
             </View>
 
             <View style={s.brand}>
-              <View style={s.brandIcon}><Icon name="bus" color="white" size={25} /></View>
-              <Text style={s.brandName}>TransitLK</Text>
+              <View style={s.brandIcon}><Icon name="search" color="white" size={25} /></View>
+              <Text style={s.brandName}>FindIt</Text>
             </View>
 
             <View style={s.headline}>
@@ -381,7 +337,7 @@ function Welcome() {
               <Text style={s.journey}>{t.journey}</Text>
             </View>
 
-            <View style={s.artwork}><BusArtwork /></View>
+            <View style={s.artwork}><FindItArtwork /></View>
 
             <View style={s.caption}>
               <Text style={s.tagline}>{t.tagline}</Text>
@@ -391,10 +347,10 @@ function Welcome() {
             <View style={s.spacer} />
 
             <View style={s.actions}>
-              <Button label={user ? (user.role === 'owner' ? 'Owner Dashboard' : 'Find my ride') : t.start} onPress={() => user ? setShowTransit(true) : open('register')} busy={restoring} />
+              <Button label={user ? 'Explore community' : t.start} onPress={() => user ? setshowFindIt(true) : open('register')} busy={restoring} />
               {!user && (
-                <Pressable accessibilityRole="button" onPress={() => setShowTransit(true)} style={s.switch}>
-                  <Text style={s.switchText}>Explore journeys</Text>
+                <Pressable accessibilityRole="button" onPress={() => setshowFindIt(true)} style={s.switch}>
+                  <Text style={s.switchText}>Explore community</Text>
                 </Pressable>
               )}
               {!user && <Button label={t.account} onPress={() => open('login')} secondary busy={restoring} />}

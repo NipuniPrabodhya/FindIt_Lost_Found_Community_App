@@ -7,15 +7,15 @@ let token: string | null = null;
 export class ApiError extends Error { constructor(message:string, public status:number) { super(message); } }
 export async function restoreSession() {
   // Web preview uses tab-scoped sessionStorage; native uses OS-backed secure storage.
-  token = Platform.OS === 'web' ? globalThis.sessionStorage?.getItem('transitlk-session') || null : await SecureStore.getItemAsync('transitlk-session');
+  token = Platform.OS === 'web' ? globalThis.sessionStorage?.getItem('findit-session') || null : await SecureStore.getItemAsync('findit-session');
   return token;
 }
 export async function saveSession(value:string|null) {
   if (Platform.OS === 'web') {
-    if (value) globalThis.sessionStorage.setItem('transitlk-session',value);
-    else globalThis.sessionStorage.removeItem('transitlk-session');
-  } else if (value) await SecureStore.setItemAsync('transitlk-session',value);
-  else await SecureStore.deleteItemAsync('transitlk-session');
+    if (value) globalThis.sessionStorage.setItem('findit-session',value);
+    else globalThis.sessionStorage.removeItem('findit-session');
+  } else if (value) await SecureStore.setItemAsync('findit-session',value);
+  else await SecureStore.deleteItemAsync('findit-session');
   token=value;
 }
 export async function api<T>(path:string, method='GET', body?:unknown):Promise<T> {
