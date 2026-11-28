@@ -1,0 +1,14 @@
+{
+  "name": "findit",
+  "private": true,
+  "version": "1.0.0",
+  "packageManager": "pnpm@11.25.0",
+  "scripts": {
+    "dev": "pnpm --parallel --filter @findit/backend --filter @findit/mobile dev",
+    "api": "pnpm --filter @findit/backend dev",
+    "mobile": "pnpm --filter @findit/mobile start",
+    "web": "pnpm --filter @findit/mobile web",
+    "test": "pnpm --filter @findit/backend test",
+    "typecheck": "pnpm --filter @findit/mobile typecheck"
+  }
+}
