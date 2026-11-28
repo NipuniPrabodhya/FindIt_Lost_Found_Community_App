@@ -714,7 +714,7 @@ const styles = StyleSheet.create({
   },
 
   foundItemCard: {
-    backgroundColor: '#DDF7EF',
+    backgroundColor: c.mint,
   },
 
   lostItemCard: {
