@@ -24,7 +24,6 @@ type CommunityScreenProps = {
   onCreatePost: () => void;
   onOpenPost: (postId: string) => void;
   onHome: () => void;
-  onTickets: () => void;
   onProfile: () => void;
   onNotifications: () => void;
 };
@@ -63,7 +62,6 @@ export default function CommunityScreen({
   onCreatePost,
   onOpenPost,
   onHome,
-  onTickets,
   onProfile,
   onNotifications,
 }: CommunityScreenProps) {
@@ -272,81 +270,71 @@ export default function CommunityScreen({
           <View style={{ height: 20 }} />
         </ScrollView>
 
-        <View
-          style={[
-            styles.bottomNav,
-            {
-              paddingBottom: Math.max(insets.bottom, 8),
-            },
-          ]}
-        >
-          <Pressable
-            style={styles.navItem}
-            onPress={onHome}
-          >
-            <TransitIcon
-              name="home"
-              size={21}
-              color={c.muted}
-            />
+        
+<View
+  style={[
+    styles.bottomNav,
+    {
+      paddingBottom: Math.max(insets.bottom, 8),
+    },
+  ]}
+>
+  {/* Home */}
+  <Pressable
+    style={styles.navItem}
+    onPress={onHome}
+  >
+    <TransitIcon
+      name="home"
+      size={21}
+      color={c.muted}
+    />
 
-            <Text style={styles.navText}>
-              Home
-            </Text>
-          </Pressable>
+    <Text style={styles.navText}>
+      Home
+    </Text>
+  </Pressable>
 
-          <Pressable
-            style={styles.navItem}
-            onPress={onTickets}
-          >
-            <TransitIcon
-              name="ticket"
-              size={21}
-              color={c.muted}
-            />
+  {/* Community */}
+  <Pressable
+    style={[
+      styles.navItem,
+      styles.navActive,
+    ]}
+  >
+    <TransitIcon
+      name="community"
+      size={21}
+      color={c.teal}
+    />
 
-            <Text style={styles.navText}>
-              Tickets
-            </Text>
-          </Pressable>
+    <Text
+      style={[
+        styles.navText,
+        styles.navActiveText,
+      ]}
+    >
+      Community
+    </Text>
+  </Pressable>
 
-          <Pressable
-            style={[
-              styles.navItem,
-              styles.navActive,
-            ]}
-          >
-            <TransitIcon
-              name="community"
-              size={21}
-              color={c.teal}
-            />
+  {/* Profile */}
+  <Pressable
+    style={styles.navItem}
+    onPress={onProfile}
+  >
+    <TransitIcon
+      name="profile"
+      size={21}
+      color={c.muted}
+    />
 
-            <Text
-              style={[
-                styles.navText,
-                styles.navActiveText,
-              ]}
-            >
-              Community
-            </Text>
-          </Pressable>
+    <Text style={styles.navText}>
+      Profile
+    </Text>
+  </Pressable>
+</View>
 
-          <Pressable
-            style={styles.navItem}
-            onPress={onProfile}
-          >
-            <TransitIcon
-              name="profile"
-              size={21}
-              color={c.muted}
-            />
-
-            <Text style={styles.navText}>
-              Profile
-            </Text>
-          </Pressable>
-        </View>
       </View>
     </View>
   );
@@ -505,7 +493,7 @@ const styles = StyleSheet.create({
   artwork: {
     height: 112,
     borderRadius: 14,
-    backgroundColor: '#DDF7EF',
+    backgroundColor: c.mint,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 14,
