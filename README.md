@@ -138,12 +138,13 @@ This architecture supports separation of concerns, maintainability, and future a
 
 ## Application Screenshots
 
-### User Registration
+### Home and User Registration
 
 The registration interface enables new users to create accounts.
 
 <p align="center">
-  <img src="./screenshots/FindIt_SignUp.png" width="300" alt="User Registration">
+  <img src="./screenshots/FindIt_Home.png" width="280" height="560" alt="Home Page">
+  <img src="./screenshots/FindIt_SignUp.png" width="280" height="560" alt="User Registration">
 </p>
 
 ### Community Feed
@@ -158,9 +159,10 @@ A centralized interface for exploring lost and found reports and interacting wit
 
 Interfaces for publishing new lost and found reports and updating previously created posts.
 
-| Create Post | Edit Post |
-| :---: | :---: |
-| <img src="./screenshots/FindIt_CreatePost.png" width="280" height="560" alt="Create Post"> | <img src="./screenshots/FindIt_EditPost.png" width="280" height="560" alt="Edit Post"> |
+<p align="center">
+  <img src="./screenshots/FindIt_CreatePost.png" width="280" height="560" alt="Create Post">
+  <img src="./screenshots/FindIt_EditPost.png" width="280" height="560" alt="Edit Post">
+</p>
 
 ### User Profile
 
@@ -174,9 +176,15 @@ Personal account interface for accessing and managing user profile information.
 
 The welcome interface is available in English, Sinhala, and Tamil to improve accessibility for Sri Lankan users.
 
-| English | Sinhala | Tamil |
-| :---: | :---: | :---: |
-| <img src="./screenshots/FindIt_Home.png" width="220" height="440" alt="English Interface"> | <img src="./screenshots/FindIt_Home_Sinhala.png" width="220" height="440" alt="Sinhala Interface"> | <img src="./screenshots/FindIt_Home_Tamil.png" width="220" height="440" alt="Tamil Interface"> |
+### Multilingual Interfaces
+
+Localized welcome interfaces supporting English, Sinhala, and Tamil to improve accessibility for Sri Lankan users.
+
+<p align="center">
+  <img src="./screenshots/FindIt_Home.png" width="220" height="440" alt="English Interface">
+  <img src="./screenshots/FindIt_Home_Sinhala.png" width="220" height="440" alt="Sinhala Interface">
+  <img src="./screenshots/FindIt_Home_Tamil.png" width="220" height="440" alt="Tamil Interface">
+</p>
 
 ## Project Structure
 
